@@ -19,7 +19,8 @@ h2{margin:0 0 2px}
 #wins{position:absolute;top:0;right:8px;font-size:18px}
 #table{position:relative;width:800px;height:500px;margin:14px 0 60px;background:radial-gradient(ellipse at center,#017301 60%,#004d00 100%);border:8px solid #504128;border-radius:50%/40%;box-shadow:inset 0 0 30px 10px #0b470b,0 10px 20px rgba(0,0,0,.7)}
 #community{position:absolute;top:54%;left:50%;transform:translate(-50%,-50%);display:flex;gap:6px;padding:8px 12px;min-width:250px;min-height:80px}
-#pot{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);background:#315D2C;padding:6px 20px;border-radius:24px;font-weight:bold;font-size:18px;box-shadow:0 0 10px 3px #f0d300}
+#potbox{position:absolute;top:27%;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:5;pointer-events:none}
+#pot{display:inline-block;background:#315D2C;padding:6px 20px;border-radius:24px;font-weight:bold;font-size:18px;box-shadow:0 0 10px 3px #f0d300}
 .seat{position:absolute;width:140px;height:106px;transform:translate(-50%,-50%);background:rgba(0,0,0,.65);border:2px solid #5FA54C;border-radius:12px;padding:5px;text-align:center;font-size:13px;transition:opacity .5s,box-shadow .4s,background .4s,transform .4s,border-color .4s}
 .seat.fold{opacity:.4}.seat.out{opacity:.15}
 .seat.cur{box-shadow:0 0 18px 6px #ffff88;background:rgba(60,60,0,.9);transform:translate(-50%,-50%) scale(1.07)}
@@ -70,6 +71,7 @@ table.st td{padding:6px 4px;border-bottom:1px solid #2a4}table.st td+td{text-ali
 .ft{font-size:12px;color:#aaa;margin-top:18px}.ft a{color:#8cf}
 button.big{font-size:26px;padding:18px 64px;margin:14px 0 8px;box-shadow:0 6px 14px rgba(10,139,0,.7)}
 button.alt{background:linear-gradient(145deg,#12306b,#2a6fd6);box-shadow:0 4px 8px rgba(42,111,214,.6)}
+#side{font-size:12px;color:#ffe9a0;white-space:nowrap;text-shadow:0 1px 2px #000;min-height:15px}
 </style>
 </head>
 <body>
@@ -77,7 +79,7 @@ button.alt{background:linear-gradient(145deg,#12306b,#2a6fd6);box-shadow:0 4px 8
   <h2>Texas Hold'em Poker</h2>
   <p class="by">by Scibble · <span id="lvl"></span></p>
   <div id="wins">Wins: 0</div>
-  <div id="table"><div id="pot">Pot: 0</div><div id="community"></div></div>
+  <div id="table"><div id="potbox"><div id="pot">Pot: 0</div><div id="side"></div></div><div id="community"></div></div>
   <div id="controls" class="off">
     <button id="bFold">Fold</button><button id="bCall">Check</button><button id="bRaise">Raise</button><button id="bAll">All-In</button>
   </div>
@@ -167,7 +169,10 @@ function mk(c,up,d=0){
   e.innerHTML='<div class="in"><div class="f">'+c.r+c.s+'</div><div class="b"></div></div>';
   if(up)setTimeout(()=>e.classList.add('up'),d+350);return e;
 }
-function say(p,t){const b=document.createElement('div');b.className='bubble';b.textContent=t;p.el.appendChild(b);setTimeout(()=>b.remove(),1600)}
+function say(p,t){
+  const n=p.el.querySelectorAll('.bubble').length,b=document.createElement('div');   // stack bubbles so they never overlap
+  b.className='bubble';b.textContent=t;b.style.top=(-16-n*26)+'px';p.el.appendChild(b);setTimeout(()=>b.remove(),1600);
+}
 const B=(t,c)=>' <span class="badge" style="background:'+c+'">'+t+'</span>';
 function build(){
   $('table').querySelectorAll('.seat').forEach(e=>e.remove());
@@ -180,24 +185,60 @@ function upd(){
     s.classList.toggle('fold',!!p.folded);s.classList.toggle('out',!!p.out);s.classList.toggle('cur',p===actor);s.classList.toggle('win',!!p.won);
     s.querySelector('.nm').innerHTML=p.name+(i===dealer?B('D','#7a2fb5'):'')+(i===sbI?B('S','#e55'):'')+(i===bbI?B('B','#69f'):'')+(p.folded?' (Folded)':'')+(p.out?' (Out)':'');
     tw(s.querySelector('.cv'),p.chips);
-    s.querySelector('.bt').innerHTML=p.allIn&&!p.out?'<b style="color:gold">ALL-IN</b>':(p.bet?'Bet: '+p.bet:'');
+    s.querySelector('.bt').innerHTML=(p.allIn||p.maxed)&&!p.out&&!p.folded?'<b style="color:gold">ALL-IN</b>':(p.bet?'Bet: '+p.bet:'');
     s.querySelector('.hn').textContent=p.hn||'';
   });
   tw($('pot'),pot,v=>'Pot: '+v);
+  const pts=pot>0&&P.some(p=>p.allIn&&!p.folded&&!p.out)?calcPots().filter(x=>x.el.length>1):[];
+  $('side').textContent=pts.length>1?pts.map((x,i)=>(i?'Side':'Main')+' '+x.amt).join(' · '):'';
   $('wins').textContent='Wins: '+wins;applyBack();
 }
 const fit=()=>$('game').style.zoom=Math.min(1,(innerWidth-24)/860);
 addEventListener('resize',fit);fit();
 
 /* ---------- betting actions ---------- */
+/* a bet can never be bigger than the most any opponent could match, so the extra just stays in your stack */
+function capTo(p,to){const m=Math.max(0,...P.filter(o=>o!==p&&!o.out&&!o.folded).map(o=>o.bet+o.chips));return Math.max(p.bet,Math.min(to,p.chips+p.bet,Math.max(m,cur)))}
 function put(p,a){a=Math.min(Math.max(a,0),p.chips);p.chips-=a;p.bet+=a;p.tot+=a;pot+=a;if(!p.chips)p.allIn=true}
-function betTo(p,to){put(p,to-p.bet);if(p.bet>cur){minR=Math.max(minR,p.bet-cur);cur=p.bet;P.forEach(o=>{if(o!==p)o.acted=false})}p.acted=true}
+function betTo(p,to){
+  to=capTo(p,to);put(p,to-p.bet);
+  if(p.bet>cur){
+    const inc=p.bet-cur;
+    if(inc>=minR){minR=inc;P.forEach(o=>{if(o!==p){o.acted=false;o.noRaise=false}})}   // full raise reopens betting
+    else P.forEach(o=>{if(o!==p&&o.acted)o.noRaise=true});                              // short all-in: others may only call/fold
+    cur=p.bet;
+  }
+  p.acted=true;p.noRaise=false;
+}
+/* uncalled part of the biggest bet goes straight back to its owner */
+function refund(){
+  const m1=Math.max(...P.map(p=>p.bet)),top=P.filter(p=>p.bet===m1);
+  if(top.length!==1||m1<=0)return;
+  const t=top[0],ex=m1-Math.max(0,...P.filter(p=>p!==t).map(p=>p.bet));
+  if(ex<=0)return;
+  t.chips+=ex;t.bet-=ex;t.tot-=ex;pot-=ex;if(t.chips>0)t.allIn=false;
+  say(t,'+'+ex+' back');msg(t.name+' gets '+ex+' back (nobody could call it).');
+}
+/* main pot + side pots, built from every all-in level */
+function calcPots(){
+  const live=P.filter(p=>!p.out&&!p.folded),mx=Math.max(0,...P.map(p=>p.tot));
+  const lv=[...new Set([...live.filter(p=>p.allIn).map(p=>p.tot),mx])].sort((a,b)=>a-b);
+  let prev=0;
+  return lv.filter(L=>L>0).map(L=>{
+    const amt=P.reduce((s,p)=>s+Math.max(0,Math.min(p.tot,L)-prev),0);prev=L;
+    let el=live.filter(p=>p.tot>=L);if(!el.length)el=live;
+    return{amt,el};
+  }).filter(x=>x.amt>0);
+}
 function fold(p){p.folded=true;p.acted=true;say(p,'Fold');msg(p.name+' folds.')}
 function doCall(p){const a=Math.min(cur-p.bet,p.chips);betTo(p,cur);say(p,!a?'Check':p.allIn?'All-In!':'Call '+a);msg(p.name+(!a?' checks.':p.allIn?' calls all-in.':' calls '+a+'.'))}
 function doRaise(p,to){
-  to=Math.min(to,p.chips+p.bet);const was=cur>0;if(to>cur)raises++;betTo(p,to);
-  say(p,p.allIn?'All-In!':(was?'Raise to ':'Bet ')+p.bet);
-  msg(p.name+(p.allIn?' goes ALL-IN with '+p.bet+'!':(was?' raises to ':' bets ')+p.bet+'.'));
+  const full=to>=p.chips+p.bet;to=capTo(p,to);
+  if(full&&to<p.chips+p.bet)p.maxed=true;   // put in everything anyone could match: no more betting for you
+  if(to<=cur){if(!p.maxed)return doCall(p);betTo(p,cur);say(p,'All-In!');msg(p.name+' goes all-in, matching the biggest bet.');return}
+  const was=cur>0,ai=p.allIn||p.maxed;raises++;betTo(p,to);
+  say(p,ai?'All-In!':(was?'Raise to ':'Bet ')+p.bet);
+  msg(p.name+(ai?' goes ALL-IN with '+p.bet+'!':(was?' raises to ':' bets ')+p.bet+'.'));
 }
 
 /* ---------- CPU brain ---------- */
@@ -227,7 +268,7 @@ function decide(p){
   const st=strength(p)+(Math.random()-.5)*LVLS[LV].noise,po=tc/(pot+tc);
   const size=f=>Math.min(cur+Math.max(minR,Math.round(pot*f/10)*10),max);
   const R=to=>to>=max*.6&&st<.8?{a:'call'}:{a:'raise',to};   // don't shove marginal hands
-  const canR=raises<3&&max>cur,big=tc>p.chips*.4;
+  const canR=raises<3&&capTo(p,max)>cur&&!p.noRaise,big=tc>p.chips*.4;
   if(tc===0){
     if(canR&&st>.68&&Math.random()<.8)return R(size(.5+st*.4));
     if(canR&&st>.45&&Math.random()<.3)return R(size(.4));
@@ -246,11 +287,12 @@ async function cpuTurn(p){
 
 /* ---------- human controls ---------- */
 function humanTurn(p){return new Promise(res=>{
-  done=res;const tc=Math.min(cur-p.bet,p.chips),max=p.chips+p.bet,min=Math.min(cur+minR,max);
+  done=res;const tc=Math.min(cur-p.bet,p.chips),max=capTo(p,p.chips+p.bet),min=Math.min(cur+minR,max);
   $('bCall').textContent=!tc?'Check':tc>=p.chips?'All-In '+tc:'Call '+tc;
-  $('bRaise').disabled=max<=cur;$('bAll').disabled=p.chips<=0;
+  const canR=max>cur&&!p.noRaise;
+  $('bRaise').disabled=!canR;$('bAll').disabled=p.chips<=0||(p.noRaise&&max>cur);$('bAll').textContent=max>=p.chips+p.bet?'All-In '+p.chips:'Max '+(max-p.bet);
   $('rng').min=$('num').min=min;$('rng').max=$('num').max=max;$('rng').value=$('num').value=min;
-  $('controls').classList.remove('off');msg('Your turn!');
+  $('controls').classList.remove('off');msg(p.noRaise&&max>cur?'Your turn! Betting wasn\'t reopened, so you can only call or fold.':'Your turn!');
 })}
 const fin=f=>{if(!done)return;$('controls').classList.add('off');$('rp').style.display='none';f();const d=done;done=null;d()};
 $('bFold').onclick=()=>fin(()=>fold(P[0]));
@@ -291,7 +333,7 @@ async function hand(){
   deck=[];SU.forEach(s=>RK.forEach((r,i)=>deck.push({s,r,v:i+2})));
   for(let i=51;i>0;i--){const j=Math.random()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]]}
   board=[];pot=0;cur=0;minR=BB;raises=0;actor=null;$('community').innerHTML='';
-  P.forEach(p=>{Object.assign(p,{hole:[],bet:0,tot:0,folded:false,allIn:false,acted:false,won:false,hn:''});p.hd.innerHTML=''});
+  P.forEach(p=>{Object.assign(p,{hole:[],bet:0,tot:0,folded:false,allIn:false,acted:false,noRaise:false,maxed:false,won:false,hn:''});p.hd.innerHTML=''});
   do dealer=(dealer+1)%P.length;while(P[dealer].out);
   const hu=alive.length===2;sbI=hu?dealer:nx(dealer);bbI=nx(sbI);
   upd();msg('Dealing...');
@@ -301,15 +343,21 @@ async function hand(){
   put(P[sbI],SB);put(P[bbI],BB);cur=Math.max(P[sbI].bet,P[bbI].bet);
   say(P[sbI],'Small blind '+P[sbI].bet);say(P[bbI],'Big blind '+P[bbI].bet);
   msg(P[sbI].name+' posts the small blind, '+P[bbI].name+' the big blind.');upd();await wait(1100);
-  let first=hu?sbI:nx(bbI);
+  let first=hu?sbI:nx(bbI),shown=false;
   for(let st=0;st<4;st++){
     if(st>0){
-      P.forEach(p=>{p.bet=0;p.acted=false});cur=0;minR=BB;raises=0;
+      P.forEach(p=>{p.bet=0;p.acted=false;p.noRaise=false});cur=0;minR=BB;raises=0;
       for(let k=0;k<(st===1?3:1);k++){const c=deck.pop();board.push(c);$('community').appendChild(mk(c,true,k*220))}
       msg(['','Flop dealt.','Turn dealt.','River dealt.'][st]);upd();await wait(1100);first=nx(dealer);
     }
     await round(first);
-    if(P.filter(p=>!p.out&&!p.folded).length<2)break;
+    refund();upd();
+    const lv=P.filter(p=>!p.out&&!p.folded);
+    if(lv.length<2)break;
+    if(!shown&&st<3&&lv.filter(p=>!p.allIn).length<=1){   // all-in: show hands, then run out the board
+      shown=true;lv.forEach(p=>p.hd.querySelectorAll('.card').forEach(e=>e.classList.add('up')));
+      msg('All-in! Cards are revealed.');await wait(1500);
+    }
   }
   await showdown();
 }
@@ -320,16 +368,15 @@ async function showdown(){
   else{
     live.forEach(p=>{p.sc=best([...p.hole,...board]);p.hn=HN[p.sc[0]];p.hd.querySelectorAll('.card').forEach(e=>e.classList.add('up'))});
     upd();msg('Showdown!');await wait(1600);
-    const lv=[...new Set(live.map(p=>p.tot))].sort((a,b)=>a-b),mx=Math.max(...P.map(p=>p.tot));
-    if(mx>lv[lv.length-1])lv.push(mx);
-    let prev=0;
-    lv.forEach(L=>{
-      const amt=P.reduce((s,p)=>s+Math.max(0,Math.min(p.tot,L)-prev),0);prev=L;
-      let el=live.filter(p=>p.tot>=L);if(!el.length)el=live;
-      const top=el.reduce((m,p)=>cmp(p.sc,m)>0?p.sc:m,el[0].sc),w=el.filter(p=>!cmp(p.sc,top)),sh=Math.floor(amt/w.length);
-      w.forEach((p,k)=>win.set(p,(win.get(p)||0)+sh+(k?0:amt-sh*w.length)));
+    const lines=[];
+    calcPots().forEach((pt,i,all)=>{
+      const top=pt.el.reduce((m,p)=>cmp(p.sc,m)>0?p.sc:m,pt.el[0].sc),n=P.length;
+      const w=pt.el.filter(p=>!cmp(p.sc,top)).sort((x,y)=>((P.indexOf(x)-dealer-1+n)%n)-((P.indexOf(y)-dealer-1+n)%n));
+      const sh=Math.floor(pt.amt/w.length),rem=pt.amt-sh*w.length;   // odd chips go left of the dealer
+      w.forEach((p,k)=>win.set(p,(win.get(p)||0)+sh+(k<rem?1:0)));
+      lines.push((all.length>1?(i?'Side pot'+(all.length>2?' '+i:''):'Main pot')+' '+pt.amt+': ':'')+w.map(p=>p.name).join(' & ')+(w.length>1?' split':' wins')+(all.length>1?'':' '+pt.amt)+' with '+HN[top[0]]);
     });
-    txt=[...win].map(([p,a])=>p.name+' wins '+a+' with '+p.hn).join(' · ');
+    txt=lines.join(' · ');
   }
   if(win.has(P[0])){ST.handWins++;ST.bigPot=Math.max(ST.bigPot,win.get(P[0]));if(live.length>1)ST.bestRank=Math.max(ST.bestRank,P[0].sc[0])}
   save();
