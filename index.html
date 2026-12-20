@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7625447079376272">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7625447079376272"
+     crossorigin="anonymous"></script>
 <title>Texas Hold'em Poker</title>
 <style>
 *{box-sizing:border-box}
@@ -97,16 +100,13 @@ table.st td{padding:6px 4px;border-bottom:1px solid #2a4}table.st td+td{text-ali
 <div id="ov"><div class="panel" id="pn"></div></div>
 <script>
 /* AdSense: put the NEW account's publisher id and ad slot here (e.g. client:'ca-pub-123...', slot:'456...') */
-const ADS={client:'',slot:''};
-if(ADS.client&&ADS.slot)(function(){
-  const m=document.createElement('meta');m.name='google-adsense-account';m.content=ADS.client;document.head.appendChild(m);
-  const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+ADS.client;
+const ADS={client:'ca-pub-7625447079376272',slot:''};
+if(ADS.slot){
   const i=document.createElement('ins');i.className='adsbygoogle';i.style.display='block';
   i.dataset.adClient=ADS.client;i.dataset.adSlot=ADS.slot;i.dataset.adFormat='auto';i.dataset.fullWidthResponsive='true';
   document.getElementById('ad').appendChild(i);
-  s.onload=()=>{try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}};
-  document.head.appendChild(s);
-})();
+  try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}
+}
 
 const SU=['♠','♥','♦','♣'],RK=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 let SB=10,BB=20,LV=0,hands=0,ST={};
