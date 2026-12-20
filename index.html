@@ -53,7 +53,7 @@ button.sm{padding:6px 12px;min-width:0;font-size:13px}
 #mb{display:none;margin-top:8px}
 #ov{position:fixed;inset:0;background:rgba(2,0,31,.9);display:flex;align-items:center;justify-content:center;z-index:50;transition:opacity .4s;overflow:auto;padding:16px}
 #ov.hide{opacity:0;pointer-events:none}
-.panel{background:rgba(0,0,0,.65);border:2px solid #5FA54C;border-radius:18px;padding:26px 30px;max-width:520px;width:100%;text-align:center;box-shadow:0 0 30px 6px #0b470b;animation:pop .5s}
+.panel{background:rgba(0,0,0,.65);border:2px solid #5FA54C;border-radius:18px;padding:26px 30px;max-width:600px;width:100%;text-align:center;box-shadow:0 0 30px 6px #0b470b;animation:pop .5s}
 @keyframes pop{from{transform:scale(.85);opacity:0}}
 .panel h1{margin:0 0 6px;font-size:32px;color:#ffd633;text-shadow:0 0 12px #bb8b00}
 .panel p{color:#ccc;line-height:1.45}.panel button{margin:6px}
@@ -66,6 +66,10 @@ table.st td{padding:6px 4px;border-bottom:1px solid #2a4}table.st td+td{text-ali
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 #info{max-width:860px;width:100%;margin-top:30px;padding:0 12px;color:#ccc;line-height:1.55;font-size:14px}
 #info h3{color:#ffd633;margin:18px 0 6px}#info a{color:#8cf}
+.mi{text-align:left;font-size:14px;line-height:1.5;color:#ccc}.mi h3{color:#ffd633;margin:16px 0 4px}.mi ol,.mi ul{margin:4px 0;padding-left:22px}
+.ft{font-size:12px;color:#aaa;margin-top:18px}.ft a{color:#8cf}
+button.big{font-size:26px;padding:18px 64px;margin:14px 0 8px;box-shadow:0 6px 14px rgba(10,139,0,.7)}
+button.alt{background:linear-gradient(145deg,#12306b,#2a6fd6);box-shadow:0 4px 8px rgba(42,111,214,.6)}
 </style>
 </head>
 <body>
@@ -85,18 +89,26 @@ table.st td{padding:6px 4px;border-bottom:1px solid #2a4}table.st td+td{text-ali
   <div id="msg"></div>
   <button id="next">Next Hand ▶</button><button id="mb" class="sm">Main Menu</button>
 </div>
-<section id="info">
-  <h3>About This Game</h3>
-  <p>Texas Hold'em by Scibble is a free poker game that runs right in your browser: no download, no sign-up and no real money. Play against five CPU opponents, work your way through four difficulty levels, track your stats and unlock new card backs as your win count grows.</p>
-  <h3>How to Play Texas Hold'em</h3>
-  <p>Every player gets two private cards, and five community cards are dealt face up in three stages: the flop (three cards), the turn and the river. After each stage there is a round of betting. On your turn you can check or call to stay in, raise to bet more, go all-in, or fold to give up the hand. The best five-card hand made from your two cards and the board wins the pot, and if everyone else folds the last player left wins it. The player with the small blind and the big blind post forced bets before the cards are dealt, and the dealer button moves one seat each hand.</p>
-  <h3>Hand Rankings (best to worst)</h3>
-  <ol><li>Straight Flush</li><li>Four of a Kind</li><li>Full House</li><li>Flush</li><li>Straight</li><li>Three of a Kind</li><li>Two Pair</li><li>Pair</li><li>High Card</li></ol>
-  <h3>Tips</h3>
-  <ul><li>Strong starting hands are high pairs, high cards of the same suit and cards that connect.</li><li>Fold weak hands against big bets. Saving chips is how you outlast your opponents.</li><li>Watch the pot size before you call, since a big pot needs a stronger hand.</li><li>Higher levels have sharper opponents and rising blinds, so don't wait too long to make a move.</li></ul>
-  <p>This game uses play chips only and has no real-money gambling. <a href="privacy.html">Privacy Policy</a> · © Scibble</p>
-</section>
+<section id="info"><p class="ft">This game uses play chips only and has no real-money gambling. <a href="privacy.html">Privacy Policy</a> · © Scibble</p></section>
 <div id="ad"></div>
+<template id="menuT">
+<h1>♠ Texas Hold'em ♥</h1><p>by Scibble</p>
+<button class="big" onclick="lvls()">▶ Play</button><br><button class="alt" onclick="stats()">📊 Stats</button><button class="alt" onclick="howto()">❓ How to Play</button>
+<div class="mi">
+<h3>About This Game</h3>
+<p>Texas Hold'em by Scibble is a free poker game that runs right in your browser: no download, no sign-up and no real money. Play against five CPU opponents, work your way through four difficulty levels, track your stats and unlock new card backs as your win count grows.</p>
+<h3>Tips</h3>
+<ul><li>Strong starting hands are high pairs, high cards of the same suit and cards that connect.</li><li>Fold weak hands against big bets. Saving chips is how you outlast your opponents.</li><li>Watch the pot size before you call, since a big pot needs a stronger hand.</li><li>Higher levels have sharper opponents and rising blinds, so don't wait too long to make a move.</li></ul>
+</div>
+</template>
+<template id="howT">
+<h1>How to Play</h1>
+<div class="mi"><p>Beat all five CPU players. Everyone gets two private cards and five community cards are dealt in stages. Make the best five-card hand from your cards and the board. On your turn: <b>Check/Call</b> to stay in, <b>Raise</b> to bet more, <b>Fold</b> to give up the hand, or go <b>All-In</b>. Lose all your chips and the game is over. Win a level to unlock the next one, and win games to unlock new card backs at 10, 25, 50 and 100 wins!</p>
+<h3>Hand Rankings (best to worst)</h3>
+<ol><li>Straight Flush</li><li>Four of a Kind</li><li>Full House</li><li>Flush</li><li>Straight</li><li>Three of a Kind</li><li>Two Pair</li><li>Pair</li><li>High Card</li></ol>
+</div>
+<button class="sm" onclick="menu()">Back</button>
+</template>
 <div id="ov"><div class="panel" id="pn"></div></div>
 <script>
 /* AdSense: put the NEW account's publisher id and ad slot here (e.g. client:'ca-pub-123...', slot:'456...') */
@@ -333,16 +345,17 @@ function finish(w){
 }
 /* ---------- menus ---------- */
 const ov=$('ov'),pn=$('pn');
-function show(h){pn.innerHTML=h;ov.classList.remove('hide');pn.style.animation='none';void pn.offsetWidth;pn.style.animation=''}
+const FT='<p class="ft">This game uses play chips only and has no real-money gambling. <a href="privacy.html">Privacy Policy</a> · © Scibble</p>';
+function show(h){pn.innerHTML=h+FT;ov.classList.remove('hide');pn.style.animation='none';void pn.offsetWidth;pn.style.animation=''}
 const hideOv=()=>ov.classList.add('hide');
-function menu(){show('<h1>♠ Texas Hold\'em ♥</h1><p>by Scibble</p><button onclick="lvls()">▶ Play</button><br><button onclick="stats()">📊 Stats</button><button onclick="howto()">❓ How to Play</button>')}
+function menu(){show($('menuT').innerHTML)}
 function lvls(){show('<h1>Choose a Level</h1>'+LVLS.map((l,i)=>'<button class="lv'+(i<ST.unlocked?'':' lock')+'" onclick="newGame('+i+')">'+(i<ST.unlocked?'':'🔒 ')+'Level '+(i+1)+': '+l.n+'<small>'+l.d+' · Blinds '+l.sb+'/'+l.bb+' · '+l.ch+' chips</small></button>').join('')+'<button class="sm" onclick="menu()">Back</button>')}
 function stats(){
   const r=ST.handsP?Math.round(ST.handWins/ST.handsP*100):0;
   show('<h1>Your Stats</h1><table class="st">'+[['Games played',ST.games],['Games won',wins],['Hands played',ST.handsP],['Hands won',ST.handWins+' ('+r+'%)'],['Biggest pot won',ST.bigPot],['Best hand',ST.bestRank<0?'—':HN[ST.bestRank]],['Levels unlocked',ST.unlocked+' / '+LVLS.length]].map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>').join('')+'</table><button class="sm" onclick="menu()">Back</button><button class="sm" onclick="resetStats(this)">Reset</button>');
 }
 function resetStats(b){if(b.dataset.s){ST={...DEF};wins=0;try{localStorage.setItem('winCount',0)}catch(e){}save();upd();stats()}else{b.dataset.s=1;b.textContent='Tap again to confirm'}}
-function howto(){show('<h1>How to Play</h1><p style="text-align:left">Beat all five CPU players. Everyone gets two private cards and five community cards are dealt in stages. Make the best five-card hand from your cards and the board. On your turn: <b>Check/Call</b> to stay in, <b>Raise</b> to bet more, <b>Fold</b> to give up the hand, or go <b>All-In</b>. Lose all your chips and the game is over. Win a level to unlock the next one, and win games to unlock new card backs at 10, 25, 50 and 100 wins!</p><button class="sm" onclick="menu()">Back</button>')}
+function howto(){show($('howT').innerHTML)}
 function result(w){
   const nm=[10,25,50,100].includes(w?wins:0),nxt=[10,25,50,100].find(m=>m>wins);
   show('<h1>'+(w?'🏆 You Win! 🏆':'💀 Game Over')+'</h1><p>'+(w?'You cleared Level '+(LV+1)+' ('+LVLS[LV].n+')'+(LV+1<LVLS.length?'. Level '+(LV+2)+' is unlocked!':'. You\'ve beaten every level!'):'You ran out of chips on Level '+(LV+1)+' after '+hands+' hands.')+'</p><table class="st"><tr><td>Hands this game</td><td>'+hands+'</td></tr><tr><td>Total game wins</td><td>'+wins+'</td></tr>'+(nxt?'<tr><td>Next card back at</td><td>'+nxt+' wins</td></tr>':'')+'</table>'+(nm?'<p>🎴 New card back unlocked!</p>':'')+'<button onclick="newGame('+LV+')">Play Again</button>'+(w&&LV+1<LVLS.length?'<button onclick="newGame('+(LV+1)+')">Next Level ▶</button>':'')+'<br><button class="sm" onclick="stats()">Stats</button><button class="sm" onclick="menu()">Main Menu</button>');
