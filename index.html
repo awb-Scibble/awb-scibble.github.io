@@ -27,7 +27,7 @@ h2{margin:0 0 2px}
 .seat.win{box-shadow:0 0 24px 9px #44ff44;border-color:#9f9;transform:translate(-50%,-50%) scale(1.07)}
 .nm{font-weight:bold;white-space:nowrap}
 .badge{font-size:11px;padding:1px 5px;border-radius:4px;margin-left:3px}
-.ch{margin-top:2px}.hn{font-size:11px;color:#fd6;height:13px}
+.ch{margin-top:2px}.hn{font-size:11px;color:#fd6;height:13px;white-space:nowrap}
 .hand{display:flex;justify-content:center;gap:4px;margin-top:3px;min-height:44px}
 .card{width:30px;height:42px;perspective:300px;animation:deal .5s ease-out backwards}
 .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s}
@@ -51,6 +51,7 @@ button.sm{padding:6px 12px;min-width:0;font-size:13px}
 #msg{margin-top:14px;font-weight:bold;min-height:24px;text-align:center}
 #next{margin-top:12px;display:none}
 #ad{width:100%;max-width:860px;margin-top:24px}
+body.menu #ad{visibility:hidden}
 #mb{display:none;margin-top:8px}
 #ov{position:fixed;inset:0;background:rgba(2,0,31,.9);display:flex;align-items:center;justify-content:center;z-index:50;transition:opacity .4s;overflow:auto;padding:16px}
 #ov.hide{opacity:0;pointer-events:none}
@@ -92,11 +93,11 @@ button.alt{background:linear-gradient(145deg,#12306b,#2a6fd6);box-shadow:0 4px 8
   <button id="next">Next Hand ▶</button><button id="mb" class="sm">Main Menu</button>
 </div>
 <div id="ad"></div>
-<section id="info"><p class="ft">This game uses play chips only and has no real-money gambling. <a href="privacy.html">Privacy Policy</a> · © Scibble</p></section>
+<section id="info"><p class="ft">This game uses play chips only and has no real-money gambling. <a href="guide.html">Strategy Guide</a> · <a href="privacy.html">Privacy Policy</a> · © Scibble</p></section>
 
 <template id="menuT">
 <h1>♠ Texas Hold'em ♥</h1><p>by Scibble</p>
-<button class="big" onclick="lvls()">▶ Play</button><br><button class="alt" onclick="stats()">📊 Stats</button><button class="alt" onclick="howto()">❓ How to Play</button>
+<button class="big" onclick="lvls()">▶ Play</button><br><button class="alt" onclick="stats()">📊 Stats</button><button class="alt" onclick="howto()">❓ How to Play</button><button class="alt" onclick="location.href='guide.html'">📖 Guide</button>
 <div class="mi">
 <h3>About This Game</h3>
 <p>Texas Hold'em by Scibble is a free poker game that runs right in your browser: no download, no sign-up and no real money. Play against five CPU opponents, work your way through four difficulty levels, track your stats and unlock new card backs as your win count grows.</p>
@@ -116,7 +117,10 @@ button.alt{background:linear-gradient(145deg,#12306b,#2a6fd6);box-shadow:0 4px 8
 <script>
 /* AdSense: put the NEW account's publisher id and ad slot here (e.g. client:'ca-pub-123...', slot:'456...') */
 const ADS={client:'ca-pub-7625447079376272',slot:''};
-if(ADS.slot){
+/* the ad is only added once a game starts, and is hidden whenever a menu / game-over screen is showing */
+let adDone=false;
+function loadAd(){
+  if(adDone||!ADS.slot)return;adDone=true;
   const i=document.createElement('ins');i.className='adsbygoogle';i.style.display='block';
   i.dataset.adClient=ADS.client;i.dataset.adSlot=ADS.slot;i.dataset.adFormat='auto';i.dataset.fullWidthResponsive='true';
   document.getElementById('ad').appendChild(i);
@@ -126,10 +130,10 @@ if(ADS.slot){
 const SU=['♠','♥','♦','♣'],RK=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 let SB=10,BB=20,LV=0,hands=0,ST={};
 const LVLS=[
- {n:'Rookie',d:'Relaxed opponents who make mistakes',sb:10,bb:20,ch:1000,noise:.22,tight:.8,grow:0},
- {n:'Regular',d:'Solid players, standard blinds',sb:10,bb:20,ch:1000,noise:.12,tight:1,grow:0},
- {n:'Pro',d:'Sharper CPUs, blinds rise every 8 hands',sb:25,bb:50,ch:1500,noise:.07,tight:1.05,grow:8},
- {n:'Shark',d:'Ruthless play, blinds rise every 6 hands',sb:50,bb:100,ch:2000,noise:.03,tight:1.12,grow:6}];
+ {n:'Rookie',d:'Very forgiving: CPUs rarely raise, never bluff and call too much. You start with extra chips',sb:10,bb:20,ch:1000,you:1500,noise:.45,tight:.65,aggr:.4,bluff:0,grow:0},
+ {n:'Regular',d:'Friendly players who still make mistakes',sb:10,bb:20,ch:1000,you:1000,noise:.17,tight:.95,aggr:.8,bluff:.5,grow:0},
+ {n:'Pro',d:'Sharper CPUs, blinds rise every 8 hands',sb:25,bb:50,ch:1500,you:1500,noise:.07,tight:1.05,aggr:1,bluff:1,grow:8},
+ {n:'Shark',d:'Ruthless play, blinds rise every 6 hands',sb:50,bb:100,ch:2000,you:2000,noise:.025,tight:1.15,aggr:1.15,bluff:1.2,grow:6}];
 const DEF={games:0,handsP:0,handWins:0,bigPot:0,bestRank:-1,unlocked:1};
 try{ST={...DEF,...JSON.parse(localStorage.getItem('pokerStats')||'{}')}}catch(e){ST={...DEF}}
 const save=()=>{try{localStorage.setItem('pokerStats',JSON.stringify(ST))}catch(e){}};
@@ -143,6 +147,9 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms*(P[0]&&(P[0].folded||P[0].out)?.35
 const msg=t=>$('msg').textContent=t;
 const BACKS=[[100,'#1a7a2e','#34b84f'],[50,'#4b1a8f','#7d45d6'],[25,'#3f93d6','#8fd0f7'],[10,'#8f1a1a','#c82e2e'],[0,'#1a3c8f','#2a55c0']];
 function applyBack(){const t=BACKS.find(b=>wins>=b[0]),r=document.documentElement.style;r.setProperty('--b1',t[1]);r.setProperty('--b2',t[2])}
+const SN={14:'Ace',13:'King',12:'Queen',11:'Jack'},sy=v=>({14:'A',13:'K',12:'Q',11:'J'})[v]||v,PL=v=>({14:'Aces',13:'Kings',12:'Queens',11:'Jacks'})[v]||v+'s';
+function hname(s){const r=s[0],a=s[1],b=s[2];
+  return r===0?(SN[a]||a)+' High':r===1?'Pair of '+PL(a):r===2?'Two Pair, '+sy(a)+' & '+sy(b):r===3?'Three '+PL(a):r===4?'Straight, '+sy(a)+' High':r===5?'Flush, '+sy(a)+' High':r===6?'Full House, '+sy(a)+' over '+sy(b):r===7?'Four '+PL(a):a===14?'Royal Flush':'Straight Flush, '+sy(a)+' High'}
 const nx=i=>{do i=(i+1)%P.length;while(P[i].out);return i};
 
 /* ---------- evaluation ---------- */
@@ -268,17 +275,17 @@ function decide(p){
   const st=strength(p)+(Math.random()-.5)*LVLS[LV].noise,po=tc/(pot+tc);
   const size=f=>Math.min(cur+Math.max(minR,Math.round(pot*f/10)*10),max);
   const R=to=>to>=max*.6&&st<.8?{a:'call'}:{a:'raise',to};   // don't shove marginal hands
-  const canR=raises<3&&capTo(p,max)>cur&&!p.noRaise,big=tc>p.chips*.4;
+  const canR=raises<3&&capTo(p,max)>cur&&!p.noRaise,big=tc>p.chips*.4,A=LVLS[LV].aggr,BL=LVLS[LV].bluff;
   if(tc===0){
-    if(canR&&st>.68&&Math.random()<.8)return R(size(.5+st*.4));
-    if(canR&&st>.45&&Math.random()<.3)return R(size(.4));
-    if(canR&&!pre&&st<.3&&Math.random()<.06)return R(size(.5)); // rare bluff
+    if(canR&&st>.68&&Math.random()<.8*A)return R(size(.5+st*.4));
+    if(canR&&st>.45&&Math.random()<.3*A)return R(size(.4));
+    if(canR&&!pre&&st<.3&&Math.random()<.06*BL)return R(size(.5)); // rare bluff
     return{a:'call'};
   }
-  if(canR&&st>.85&&Math.random()<.6)return R(size(.75));
-  if(canR&&st>.65&&!big&&Math.random()<.25)return R(size(.6));
+  if(canR&&st>.85&&Math.random()<.6*A)return R(size(.75));
+  if(canR&&st>.65&&!big&&Math.random()<.25*A)return R(size(.6));
   const need=((pre?.2+tc/p.chips*.8:po+.1)+(big?.2:0)+(tc>=p.chips?.15:0))*LVLS[LV].tight;
-  return st>need||(!pre&&Math.random()<.04)?{a:'call'}:{a:'fold'};
+  return st>need||(!pre&&Math.random()<.04*BL)?{a:'call'}:{a:'fold'};
 }
 async function cpuTurn(p){
   msg(p.name+' is thinking...');await wait(700+Math.random()*700);
@@ -291,7 +298,7 @@ function humanTurn(p){return new Promise(res=>{
   $('bCall').textContent=!tc?'Check':tc>=p.chips?'All-In '+tc:'Call '+tc;
   const canR=max>cur&&!p.noRaise;
   $('bRaise').disabled=!canR;$('bAll').disabled=p.chips<=0||(p.noRaise&&max>cur);$('bAll').textContent=max>=p.chips+p.bet?'All-In '+p.chips:'Max '+(max-p.bet);
-  $('rng').min=$('num').min=min;$('rng').max=$('num').max=max;$('rng').value=$('num').value=min;
+  $('rng').step=$('num').step=5;$('rng').min=$('num').min=min;$('rng').max=$('num').max=max;$('rng').value=$('num').value=min;
   $('controls').classList.remove('off');msg(p.noRaise&&max>cur?'Your turn! Betting wasn\'t reopened, so you can only call or fold.':'Your turn!');
 })}
 const fin=f=>{if(!done)return;$('controls').classList.add('off');$('rp').style.display='none';f();const d=done;done=null;d()};
@@ -300,11 +307,12 @@ $('bCall').onclick=()=>fin(()=>doCall(P[0]));
 $('bAll').onclick=()=>fin(()=>{const p=P[0];p.chips+p.bet>cur?doRaise(p,p.chips+p.bet):doCall(p)});
 $('bRaise').onclick=()=>{const r=$('rp');r.style.display=r.style.display==='flex'?'none':'flex'};
 $('bNo').onclick=()=>$('rp').style.display='none';
-$('bOk').onclick=()=>fin(()=>{const n=$('num');doRaise(P[0],Math.max(+n.min,Math.min(+n.max,+n.value||+n.min)))});
+$('bOk').onclick=()=>fin(()=>{const n=$('num');doRaise(P[0],Math.max(+n.min,Math.min(+n.max,Math.round((+n.value||+n.min)/5)*5)))});
 $('rng').oninput=()=>$('num').value=$('rng').value;
 $('num').oninput=()=>$('rng').value=$('num').value;
+$('num').onchange=()=>{const n=$('num');n.value=Math.max(+n.min,Math.min(+n.max,Math.round(+n.value/5)*5));$('rng').value=n.value};
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
-  const f=b.dataset.f,n=$('num'),v=f==='min'?+n.min:f==='max'?+n.max:cur+Math.round(pot*f);
+  const f=b.dataset.f,n=$('num'),v=f==='min'?+n.min:f==='max'?+n.max:Math.round((cur+pot*f)/5)*5;
   n.value=$('rng').value=Math.max(+n.min,Math.min(+n.max,v));
 });
 
@@ -366,15 +374,17 @@ async function showdown(){
   const live=P.filter(p=>!p.out&&!p.folded),win=new Map();let txt;
   if(live.length===1){win.set(live[0],pot);txt=live[0].name+' wins '+pot+' (everyone else folded).'}
   else{
-    live.forEach(p=>{p.sc=best([...p.hole,...board]);p.hn=HN[p.sc[0]];p.hd.querySelectorAll('.card').forEach(e=>e.classList.add('up'))});
+    live.forEach(p=>{p.sc=best([...p.hole,...board]);p.hn=hname(p.sc);p.hd.querySelectorAll('.card').forEach(e=>e.classList.add('up'))});
     upd();msg('Showdown!');await wait(1600);
     const lines=[];
     calcPots().forEach((pt,i,all)=>{
       const top=pt.el.reduce((m,p)=>cmp(p.sc,m)>0?p.sc:m,pt.el[0].sc),n=P.length;
       const w=pt.el.filter(p=>!cmp(p.sc,top)).sort((x,y)=>((P.indexOf(x)-dealer-1+n)%n)-((P.indexOf(y)-dealer-1+n)%n));
-      const sh=Math.floor(pt.amt/w.length),rem=pt.amt-sh*w.length;   // odd chips go left of the dealer
-      w.forEach((p,k)=>win.set(p,(win.get(p)||0)+sh+(k<rem?1:0)));
-      lines.push((all.length>1?(i?'Side pot'+(all.length>2?' '+i:''):'Main pot')+' '+pt.amt+': ':'')+w.map(p=>p.name).join(' & ')+(w.length>1?' split':' wins')+(all.length>1?'':' '+pt.amt)+' with '+HN[top[0]]);
+      const U=5,n5=Math.round(pt.amt/U),q=Math.floor(n5/w.length),rm=n5-q*w.length,odd=pt.amt-n5*U;   // chips split in 5s; the extra goes left of the dealer
+      const riv=pt.el.filter(p=>!w.includes(p)).reduce((m,p)=>!m||cmp(p.sc,m.sc)>0?p:m,null);let kk='';   // say which kicker decided it
+      if(riv&&riv.sc[0]===top[0]&&[1,2,3,7].includes(top[0])){const ix=top.findIndex((v,i)=>v!==riv.sc[i]);if(ix>=(top[0]===2?3:2))kk=' ('+sy(top[ix])+' kicker)'}
+      w.forEach((p,k)=>win.set(p,(win.get(p)||0)+q*U+(k<rm?U:0)+(k===0?odd:0)));
+      lines.push((all.length>1?(i?'Side pot'+(all.length>2?' '+i:''):'Main pot')+' '+pt.amt+': ':'')+w.map(p=>p.name).join(' & ')+(w.length>1?' split':' wins')+(all.length>1?'':' '+pt.amt)+' with '+hname(top)+kk);
     });
     txt=lines.join(' · ');
   }
@@ -393,11 +403,11 @@ function finish(w){
 }
 /* ---------- menus ---------- */
 const ov=$('ov'),pn=$('pn');
-const FT='<p class="ft">This game uses play chips only and has no real-money gambling. <a href="privacy.html">Privacy Policy</a> · © Scibble</p>';
-function show(h){pn.innerHTML=h+FT;ov.classList.remove('hide');pn.style.animation='none';void pn.offsetWidth;pn.style.animation=''}
-const hideOv=()=>ov.classList.add('hide');
+const FT='<p class="ft">This game uses play chips only and has no real-money gambling. <a href="guide.html">Strategy Guide</a> · <a href="privacy.html">Privacy Policy</a> · © Scibble</p>';
+function show(h){pn.innerHTML=h+FT;ov.classList.remove('hide');document.body.classList.add('menu');pn.style.animation='none';void pn.offsetWidth;pn.style.animation=''}
+const hideOv=()=>{ov.classList.add('hide');document.body.classList.remove('menu')};
 function menu(){show($('menuT').innerHTML)}
-function lvls(){show('<h1>Choose a Level</h1>'+LVLS.map((l,i)=>'<button class="lv'+(i<ST.unlocked?'':' lock')+'" onclick="newGame('+i+')">'+(i<ST.unlocked?'':'🔒 ')+'Level '+(i+1)+': '+l.n+'<small>'+l.d+' · Blinds '+l.sb+'/'+l.bb+' · '+l.ch+' chips</small></button>').join('')+'<button class="sm" onclick="menu()">Back</button>')}
+function lvls(){show('<h1>Choose a Level</h1>'+LVLS.map((l,i)=>'<button class="lv'+(i<ST.unlocked?'':' lock')+'" onclick="newGame('+i+')">'+(i<ST.unlocked?'':'🔒 ')+'Level '+(i+1)+': '+l.n+'<small>'+l.d+' · Blinds '+l.sb+'/'+l.bb+' · '+(l.you>l.ch?'You start with '+l.you+', CPUs '+l.ch:l.ch+' chips')+'</small></button>').join('')+'<button class="sm" onclick="menu()">Back</button>')}
 function stats(){
   const r=ST.handsP?Math.round(ST.handWins/ST.handsP*100):0;
   show('<h1>Your Stats</h1><table class="st">'+[['Games played',ST.games],['Games won',wins],['Hands played',ST.handsP],['Hands won',ST.handWins+' ('+r+'%)'],['Biggest pot won',ST.bigPot],['Best hand',ST.bestRank<0?'—':HN[ST.bestRank]],['Levels unlocked',ST.unlocked+' / '+LVLS.length]].map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>').join('')+'</table><button class="sm" onclick="menu()">Back</button><button class="sm" onclick="resetStats(this)">Reset</button>');
@@ -406,15 +416,15 @@ function resetStats(b){if(b.dataset.s){ST={...DEF};wins=0;try{localStorage.setIt
 function howto(){show($('howT').innerHTML)}
 function result(w){
   const nm=[10,25,50,100].includes(w?wins:0),nxt=[10,25,50,100].find(m=>m>wins);
-  show('<h1>'+(w?'🏆 You Win! 🏆':'💀 Game Over')+'</h1><p>'+(w?'You cleared Level '+(LV+1)+' ('+LVLS[LV].n+')'+(LV+1<LVLS.length?'. Level '+(LV+2)+' is unlocked!':'. You\'ve beaten every level!'):'You ran out of chips on Level '+(LV+1)+' after '+hands+' hands.')+'</p><table class="st"><tr><td>Hands this game</td><td>'+hands+'</td></tr><tr><td>Total game wins</td><td>'+wins+'</td></tr>'+(nxt?'<tr><td>Next card back at</td><td>'+nxt+' wins</td></tr>':'')+'</table>'+(nm?'<p>🎴 New card back unlocked!</p>':'')+'<button onclick="newGame('+LV+')">Play Again</button>'+(w&&LV+1<LVLS.length?'<button onclick="newGame('+(LV+1)+')">Next Level ▶</button>':'')+'<br><button class="sm" onclick="stats()">Stats</button><button class="sm" onclick="menu()">Main Menu</button>');
+  show('<h1>'+(w?'🏆 You Win! 🏆':'Game Over')+'</h1><p>'+(w?'You cleared Level '+(LV+1)+' ('+LVLS[LV].n+')'+(LV+1<LVLS.length?'. Level '+(LV+2)+' is unlocked!':'. You\'ve beaten every level!'):'You ran out of chips on Level '+(LV+1)+' after '+hands+' hands.')+'</p><table class="st"><tr><td>Hands this game</td><td>'+hands+'</td></tr><tr><td>Total game wins</td><td>'+wins+'</td></tr>'+(nxt?'<tr><td>Next card back at</td><td>'+nxt+' wins</td></tr>':'')+'</table>'+(nm?'<p>🎴 New card back unlocked!</p>':'')+'<button onclick="newGame('+LV+')">Play Again</button>'+(w&&LV+1<LVLS.length?'<button onclick="newGame('+(LV+1)+')">Next Level ▶</button>':'')+'<br><button class="sm" onclick="stats()">Stats</button><button class="sm" onclick="menu()">Main Menu</button>');
   if(w)for(let i=0;i<30;i++){const c=document.createElement('span');c.className='cf';c.textContent=['🎉','✨','♠','♥','♦','♣'][i%6];c.style.left=Math.random()*100+'vw';c.style.animationDelay=Math.random()*2+'s';ov.appendChild(c);setTimeout(()=>c.remove(),5500)}
 }
 $('next').onclick=hand;$('mb').onclick=menu;
 function newGame(lv){
-  LV=lv;SB=LVLS[LV].sb;BB=LVLS[LV].bb;hands=0;hideOv();lvlTxt();
+  LV=lv;SB=LVLS[LV].sb;BB=LVLS[LV].bb;hands=0;hideOv();loadAd();lvlTxt();
   gameOver=false;dealer=-1;
   const n=[...NAMES].sort(()=>Math.random()-.5).slice(0,5);
-  P=[{name:'You',human:true},...n.map(x=>({name:x}))].map(p=>({...p,chips:LVLS[LV].ch,hole:[],bet:0,tot:0}));
+  P=[{name:'You',human:true},...n.map(x=>({name:x}))].map(p=>({...p,chips:p.human?LVLS[LV].you:LVLS[LV].ch,hole:[],bet:0,tot:0}));
   build();upd();hand();
 }
 menu();
