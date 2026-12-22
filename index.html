@@ -66,7 +66,10 @@ table.st{width:100%;text-align:left;margin:10px 0;border-collapse:collapse}
 table.st td{padding:6px 4px;border-bottom:1px solid #2a4}table.st td+td{text-align:right;color:#ffd633;font-weight:bold}
 .cf{position:fixed;top:-30px;font-size:26px;animation:fall 3s linear forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
-#info{max-width:860px;width:100%;margin-top:auto;padding:140px 12px 6px;color:#ccc;line-height:1.55;font-size:14px}
+#about{max-width:860px;width:100%;margin-top:40px;padding:0 12px;color:#ccc;line-height:1.6;font-size:15px}
+#about h2{color:#ffd633;margin:22px 0 6px;font-size:20px}
+#about a{color:#8cf}
+#info{max-width:860px;width:100%;margin-top:auto;padding:40px 12px 6px;color:#ccc;line-height:1.55;font-size:14px}
 #info h3{color:#ffd633;margin:18px 0 6px}#info a{color:#8cf}
 .mi{text-align:left;font-size:14px;line-height:1.5;color:#ccc}.mi h3{color:#ffd633;margin:16px 0 4px}.mi ol,.mi ul{margin:4px 0;padding-left:22px}
 .ft{font-size:12px;color:#aaa;margin-top:18px}.ft a{color:#8cf}
@@ -93,6 +96,18 @@ button.alt{background:linear-gradient(145deg,#12306b,#2a6fd6);box-shadow:0 4px 8
   <button id="next">Next Hand ▶</button><button id="mb" class="sm">Main Menu</button>
 </div>
 <div id="ad"></div>
+<section id="about">
+<h2>About Scibble Poker</h2>
+<p>Scibble Poker is a free, single-player Texas Hold'em game that runs entirely in your web browser. You sit at a six-seat table with five computer opponents, start with a stack of play chips, and try to win every chip on the table. There is nothing to download, no account to create and no real money involved, so it is a relaxed way to practise or just pass a few minutes.</p>
+<h2>Four Levels of Difficulty</h2>
+<p>Each level changes how the computer players behave. On Rookie the opponents rarely raise, never bluff and tend to call too often, and you start with extra chips, which makes it a good place to learn. Regular is a friendlier but more realistic game. Pro and Shark use higher blinds that rise every few hands, and their players make far fewer mistakes, so you have to pick your spots. Beating a level unlocks the next one.</p>
+<h2>Rules That Match the Real Game</h2>
+<p>The game follows standard no-limit rules: forced blinds, a rotating dealer button, minimum raises, all-ins, split pots and kickers. If you go all-in for more than any opponent can match, only the part that can be matched is bet, and the rest stays in your stack. When players are all-in for different amounts the game builds a main pot and side pots and shows them under the pot total, then pays each one to the best hand among the players who are eligible for it. At the showdown the winning hand is named, and if two players hold the same pair the game tells you which kicker decided the result.</p>
+<h2>Track Your Progress</h2>
+<p>The stats screen records your games played and won, hands played and won, your biggest pot and your best hand. Winning games also unlocks new card back designs at 10, 25, 50 and 100 wins. Everything is saved in your own browser, so your progress is waiting for you the next time you visit.</p>
+<h2>Learn as You Play</h2>
+<p>Every action is announced in the message bar and in a small bubble above each seat, and the game moves to the next betting round automatically once everyone has acted, so you can follow the flow of a hand without any clicking. If you are new to the game, read our <a href="guide.html">beginner's strategy guide</a> for the rules, hand rankings and tips, then come back and put them into practice.</p>
+</section>
 <section id="info"><p class="ft">This game uses play chips only and has no real-money gambling. <a href="guide.html">Strategy Guide</a> · <a href="privacy.html">Privacy Policy</a> · © Scibble</p></section>
 
 <template id="menuT">
@@ -116,7 +131,7 @@ button.alt{background:linear-gradient(145deg,#12306b,#2a6fd6);box-shadow:0 4px 8
 <div id="ov"><div class="panel" id="pn"></div></div>
 <script>
 /* AdSense: put the NEW account's publisher id and ad slot here (e.g. client:'ca-pub-123...', slot:'456...') */
-const ADS={client:'ca-pub-7625447079376272',slot:''};
+const ADS={client:'ca-pub-7625447079376272',slot:'2614459899'};
 /* the ad is only added once a game starts, and is hidden whenever a menu / game-over screen is showing */
 let adDone=false;
 function loadAd(){
